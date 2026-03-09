@@ -241,11 +241,10 @@ html,body{
   </div>
 </div>
 
-<!-- THREE.JS r128 — version MindAR requires -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-
-<!-- MIND AR — must load AFTER three.js, use aframe-less build that exposes window.MINDAR -->
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"></script>
+<!-- THREE.JS r128 — exact version MindAR 1.2.5 requires -->
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<!-- MIND AR image tracking — loads after Three.js -->
+<script src="https://unpkg.com/mind-ar@1.2.5/dist/mindar-image-three.prod.js"></script>
 
 <script>
 'use strict';
@@ -354,8 +353,17 @@ async function startAR(){
   }
 
   // ── STEP 2: verify MindAR loaded correctly ──
-  if(!window.MINDAR || !window.MINDAR.IMAGE || !window.MINDAR.IMAGE.MindARThree){
-    showError('AR library failed to load.\n\nCheck your internet connection and reload the page.\n\nIf this keeps happening, try a different browser.');
+  const threeOk = typeof THREE !== 'undefined';
+  const mindarOk = window.MINDAR && window.MINDAR.IMAGE && window.MINDAR.IMAGE.MindARThree;
+  if(!threeOk || !mindarOk){
+    showError(
+      'Libraries failed to load:\n' +
+      '· Three.js: ' + (threeOk ? '✓' : '✗ failed') + '\n' +
+      '· MindAR: '  + (mindarOk ? '✓' : '✗ failed') + '\n\n' +
+      'Make sure you have internet connection and reload.\n' +
+      'iPhone: use Safari. Android: use Chrome.',
+      'Library error'
+    );
     return;
   }
 
@@ -639,3 +647,4 @@ function pollLiveState(){
 </script>
 </body>
 </html>
+
